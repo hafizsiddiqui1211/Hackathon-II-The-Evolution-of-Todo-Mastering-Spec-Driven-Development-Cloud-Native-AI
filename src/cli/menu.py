@@ -5,7 +5,7 @@ and output formatting. No business logic is implemented here.
 """
 
 from src.services.task_service import TaskService
-from src.domain.task import TaskStatus
+from src.domain.task import Task, TaskStatus
 from src.utilities.constants import (
     ERROR_INVALID_CHOICE,
     ERROR_INVALID_INPUT,
@@ -90,11 +90,19 @@ def handle_update_task(service: TaskService) -> None:
         service: The task service instance
     """
     print("\n--- Update Task ---")
-    try:
-        task_id = int(input("Enter task ID: "))
-        title = input("Enter new title: ")
-        description = input("Enter new description: ")
 
+    # Parse task ID input
+    task_id_input = input("Enter task ID: ")
+    try:
+        task_id = int(task_id_input)
+    except ValueError:
+        print(f"\nError: {ERROR_INVALID_INPUT}")
+        return
+
+    title = input("Enter new title: ")
+    description = input("Enter new description: ")
+
+    try:
         task = service.update_task(task_id, title, description)
         print(f"\n{SUCCESS_TASK_UPDATED}")
         print(f"Task #{task.id}: {task.title}")
@@ -109,8 +117,16 @@ def handle_delete_task(service: TaskService) -> None:
         service: The task service instance
     """
     print("\n--- Delete Task ---")
+
+    # Parse task ID input
+    task_id_input = input("Enter task ID: ")
     try:
-        task_id = int(input("Enter task ID: "))
+        task_id = int(task_id_input)
+    except ValueError:
+        print(f"\nError: {ERROR_INVALID_INPUT}")
+        return
+
+    try:
         service.delete_task(task_id)
         print(f"\n{SUCCESS_TASK_DELETED}")
     except ValueError as e:
@@ -124,8 +140,16 @@ def handle_toggle_status(service: TaskService) -> None:
         service: The task service instance
     """
     print("\n--- Mark Complete/Incomplete ---")
+
+    # Parse task ID input
+    task_id_input = input("Enter task ID: ")
     try:
-        task_id = int(input("Enter task ID: "))
+        task_id = int(task_id_input)
+    except ValueError:
+        print(f"\nError: {ERROR_INVALID_INPUT}")
+        return
+
+    try:
         task = service.toggle_task_status(task_id)
         status_text = "Complete" if task.status == TaskStatus.COMPLETE else "Incomplete"
         print(f"\n{SUCCESS_STATUS_TOGGLED}")
@@ -134,7 +158,7 @@ def handle_toggle_status(service: TaskService) -> None:
         print(f"\nError: {e}")
 
 
-def format_task_list(tasks: list) -> str:
+def format_task_list(tasks: list[Task]) -> str:
     """Format a list of tasks for display.
 
     Args:

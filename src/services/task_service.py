@@ -100,7 +100,8 @@ class TaskService:
         """
         if not self.storage.get_task(task_id):
             raise ValueError(ERROR_TASK_NOT_FOUND)
-        return self.storage.delete_task(task_id)
+        self.storage.delete_task(task_id)
+        return True
 
     def toggle_task_status(self, task_id: int) -> Task:
         """Toggle a task's completion status.

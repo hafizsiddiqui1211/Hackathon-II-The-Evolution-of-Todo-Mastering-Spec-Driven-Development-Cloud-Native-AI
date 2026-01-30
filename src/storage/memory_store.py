@@ -82,19 +82,16 @@ class InMemoryTaskStore:
         task.description = description
         return task
 
-    def delete_task(self, task_id: int) -> bool:
+    def delete_task(self, task_id: int) -> None:
         """Delete a task by its ID.
 
         Args:
             task_id: The unique task identifier
 
-        Returns:
-            True if task was deleted, False if not found
+        Raises:
+            KeyError: If task_id does not exist
         """
-        if task_id in self._tasks:
-            del self._tasks[task_id]
-            return True
-        return False
+        del self._tasks[task_id]
 
     def toggle_task_status(self, task_id: int) -> Task:
         """Toggle a task's status between INCOMPLETE and COMPLETE.
