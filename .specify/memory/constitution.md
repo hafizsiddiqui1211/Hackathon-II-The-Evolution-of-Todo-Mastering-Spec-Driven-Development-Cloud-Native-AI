@@ -1,55 +1,144 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+- Version change: [INITIAL] → 1.0.0
+- Initial constitution creation for Todo In-Memory Python Console App
+- Principles defined: Spec Authority, Agentic Development, Traceability, Clean Code, Architecture Discipline, Scope Control
+- Templates requiring updates:
+  ✅ constitution.md (this file)
+  ✅ plan-template.md (validated - Constitution Check section aligns)
+  ✅ spec-template.md (validated - user stories with priorities align)
+  ✅ tasks-template.md (validated - phase structure and traceability align)
+- Follow-up TODOs: None - all templates validated
+-->
+
+# Todo In-Memory Python Console App Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Spec Authority
+The specification artifacts are the single source of truth for all development work. Code MUST NOT contradict the spec. Any ambiguity discovered during implementation MUST trigger spec refinement before coding proceeds. All features, behaviors, and constraints MUST be traceable to a spec requirement.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+**Rationale**: Prevents scope creep, ensures reproducibility, and maintains alignment between intent and implementation in an agentic workflow.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Agentic Development (NON-NEGOTIABLE)
+All development MUST follow the Agentic Dev Stack workflow: Write Specification → Generate Implementation Plan → Break Plan into Atomic Tasks → Execute Tasks via Claude Code → Iterate through prompt-driven refinement. Manual coding is PROHIBITED at any stage. All code MUST be generated through Claude Code prompts. Every implementation step MUST map back to spec and task artifacts.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+**Rationale**: Ensures full traceability, reproducibility, and auditability of the development process. Enables regeneration over manual patching.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Traceability
+Every module, function, and code change MUST map to a spec requirement. Task IDs MUST be referenced in Claude Code prompts. Changes MUST update spec artifacts first before implementation. Prompts, iterations, and outputs MUST be preserved for auditability through Prompt History Records (PHRs).
 
-### [PRINCIPLE_6_NAME]
+**Rationale**: Maintains clear lineage from requirements to implementation, enabling verification and audit of all development decisions.
 
+### IV. Clean Code Standards
+Code MUST adhere to Single Responsibility Principle per module/function. Naming MUST be clear and descriptive for commands, services, and models. Dead code and unused imports are PROHIBITED. Functions MUST remain small and composable. Console UX MUST remain simple and predictable. No speculative features or over-engineering allowed.
 
-[PRINCIPLE__DESCRIPTION]
+**Rationale**: Ensures maintainability, readability, and simplicity in a constrained console application context.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### V. Architecture Discipline
+Separation of concerns is MANDATORY with distinct layers: CLI Interface Layer, Todo Service Layer, In-Memory Store, and Domain Models. Tight coupling between layers is PROHIBITED. Each layer MUST have clear responsibilities and interfaces.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+**Rationale**: Enables testability, maintainability, and clear boundaries in a simple application architecture.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### VI. Deterministic Scope Control
+Only required features are allowed—no speculative or extra features. No persistence layer—memory-only storage is ENFORCED. Features beyond the five core operations (Add, Delete, Update, View, Mark Complete/Incomplete) are PROHIBITED unless explicitly added to the spec.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Rationale**: Prevents feature creep and maintains focus on demonstrating the agentic development workflow with minimal complexity.
+
+## Functional Requirements
+
+The console application MUST implement exactly these five core features:
+
+1. **Add Task**: Accept title (required) and description (required)
+2. **Delete Task**: Remove task by unique task ID
+3. **Update Task**: Edit title and/or description of existing task
+4. **View Tasks**: List all tasks with status indicators (complete/incomplete)
+5. **Mark Complete/Incomplete**: Toggle task completion status
+
+No additional features are permitted without spec amendment.
+
+## Behavioral Standards
+
+### CLI Behavior
+- Menu-driven or command-driven interface allowed
+- Output MUST be human-readable
+- Error messages MUST be explicit and actionable
+- Invalid inputs MUST NOT crash the program
+
+### Data Rules
+- Storage MUST be in-memory only (no files, databases, or external storage)
+- IDs MUST be unique within runtime session
+- State resets when program exits (expected behavior)
+
+### Validation
+- Empty titles are PROHIBITED
+- Invalid IDs MUST return safe error responses
+- Update operations MUST verify task existence before proceeding
+
+## Technology Stack
+
+**Required**:
+- Python 3.13+
+- UV package manager
+- Claude Code for all code generation
+- Spec-Kit Plus for spec, plan, and task artifacts
+
+**Prohibited**:
+- External databases
+- Web frameworks
+- GUI frameworks
+- Persistence libraries
+
+## Repository Structure
+
+The GitHub repository MUST contain:
+- `.specify/memory/constitution.md` — this constitution
+- `specs/<feature>/` — specification versions and artifacts
+- `src/` — Python source code
+- `README.md` — setup and run instructions
+- `CLAUDE.md` — Claude Code usage instructions
+- `history/prompts/` — Prompt History Records
+- `history/adr/` — Architecture Decision Records
+
+No deviation from this layout is allowed without constitutional amendment.
+
+## Development Workflow
+
+### Prompting Standards for Claude Code
+Claude Code prompts MUST:
+- Reference spec sections explicitly
+- Reference task IDs when implementing
+- Request full file outputs (not fragments)
+- Require docstrings and type hints
+- Ask for refactoring when complexity increases
+
+### Quality Gates
+Implementation is accepted ONLY if:
+- All five required features work correctly
+- No manual code edits were made
+- Spec artifacts exist and are complete
+- Repository structure matches constitution
+- Code is readable and modular
+- CLI usage is stable and error-safe
+- All tasks trace back to spec requirements
+
+### Failure Conditions
+The project is considered INVALID if:
+- Manual coding occurs
+- Features are added beyond scope
+- Persistence is introduced
+- Spec artifacts are missing
+- Code is not traceable to tasks
+- Structure deviates from required layout
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other development practices. Amendments require:
+1. Documentation of the proposed change with rationale
+2. Version bump following semantic versioning (MAJOR for breaking changes, MINOR for additions, PATCH for clarifications)
+3. Update of all dependent templates and documentation
+4. Sync Impact Report documenting affected artifacts
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+All development work MUST verify compliance with these principles. Complexity MUST be justified against the principle of simplicity. Use `CLAUDE.md` for runtime development guidance specific to Claude Code agent behavior.
+
+**Version**: 1.0.0 | **Ratified**: 2026-01-30 | **Last Amended**: 2026-01-30
