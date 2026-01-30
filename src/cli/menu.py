@@ -55,15 +55,20 @@ def handle_add_task(service: TaskService) -> None:
         service: The task service instance
     """
     print("\n--- Add Task ---")
-    title = input("Enter title: ")
+    print(f"Note: Title max {100} characters, Description max {500} characters")
+
+    title = input("\nEnter title: ")
     description = input("Enter description: ")
 
     try:
         task = service.add_task(title, description)
         print(f"\n{SUCCESS_TASK_CREATED}")
         print(f"Task #{task.id}: {task.title}")
+        print(f"Description: {task.description}")
+        print(f"Status: Incomplete")
     except ValueError as e:
         print(f"\nError: {e}")
+        print("Hint: Make sure both title and description are not empty and within length limits.")
 
 
 def handle_view_tasks(service: TaskService) -> None:
@@ -90,13 +95,15 @@ def handle_update_task(service: TaskService) -> None:
         service: The task service instance
     """
     print("\n--- Update Task ---")
+    print("Tip: Use option 2 to view all tasks and their IDs first")
 
     # Parse task ID input
-    task_id_input = input("Enter task ID: ")
+    task_id_input = input("\nEnter task ID (number): ")
     try:
         task_id = int(task_id_input)
     except ValueError:
         print(f"\nError: {ERROR_INVALID_INPUT}")
+        print("Hint: Task ID should be a number like 1, 2, 3, etc.")
         return
 
     title = input("Enter new title: ")
@@ -106,8 +113,10 @@ def handle_update_task(service: TaskService) -> None:
         task = service.update_task(task_id, title, description)
         print(f"\n{SUCCESS_TASK_UPDATED}")
         print(f"Task #{task.id}: {task.title}")
+        print(f"Description: {task.description}")
     except ValueError as e:
         print(f"\nError: {e}")
+        print("Hint: Make sure the task ID exists and title/description are valid.")
 
 
 def handle_delete_task(service: TaskService) -> None:
@@ -117,18 +126,27 @@ def handle_delete_task(service: TaskService) -> None:
         service: The task service instance
     """
     print("\n--- Delete Task ---")
+    print("Tip: Use option 2 to view all tasks and their IDs first")
+    print("Warning: This action cannot be undone!")
 
     # Parse task ID input
-    task_id_input = input("Enter task ID: ")
+    task_id_input = input("\nEnter task ID to delete (number): ")
     try:
         task_id = int(task_id_input)
     except ValueError:
         print(f"\nError: {ERROR_INVALID_INPUT}")
+        print("Hint: Task ID should be a number like 1, 2, 3, etc.")
+        return
+
+    confirm = input("Are you sure you want to delete this task? (yes/no): ").lower()
+    if confirm not in ['yes', 'y']:
+        print("\nDeletion cancelled.")
         return
 
     try:
         service.delete_task(task_id)
         print(f"\n{SUCCESS_TASK_DELETED}")
+        print(f"Task #{task_id} has been permanently removed.")
     except ValueError as e:
         print(f"\nError: {e}")
 
@@ -140,13 +158,15 @@ def handle_toggle_status(service: TaskService) -> None:
         service: The task service instance
     """
     print("\n--- Mark Complete/Incomplete ---")
+    print("Tip: Use option 2 to view all tasks and their IDs first")
 
     # Parse task ID input
-    task_id_input = input("Enter task ID: ")
+    task_id_input = input("\nEnter task ID (number): ")
     try:
         task_id = int(task_id_input)
     except ValueError:
         print(f"\nError: {ERROR_INVALID_INPUT}")
+        print("Hint: Task ID should be a number like 1, 2, 3, etc.")
         return
 
     try:
