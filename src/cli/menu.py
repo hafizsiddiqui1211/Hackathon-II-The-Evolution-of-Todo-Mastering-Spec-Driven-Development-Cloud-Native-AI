@@ -96,6 +96,7 @@ def handle_update_task(service: TaskService) -> None:
     """
     print("\n--- Update Task ---")
     print("Tip: Use option 2 to view all tasks and their IDs first")
+    print("Note: Leave a field empty to keep its current value")
 
     # Parse task ID input
     task_id_input = input("\nEnter task ID (number): ")
@@ -106,8 +107,18 @@ def handle_update_task(service: TaskService) -> None:
         print("Hint: Task ID should be a number like 1, 2, 3, etc.")
         return
 
-    title = input("Enter new title: ")
-    description = input("Enter new description: ")
+    # Get existing task to show current values
+    existing_tasks = service.list_tasks()
+    existing_task = next((t for t in existing_tasks if t.id == task_id), None)
+
+    if existing_task:
+        print(f"\nCurrent values:")
+        print(f"  Title: {existing_task.title}")
+        print(f"  Description: {existing_task.description}")
+        print("\nEnter new values (or press Enter to keep current):")
+
+    title = input("Enter new title (or press Enter to keep): ")
+    description = input("Enter new description (or press Enter to keep): ")
 
     try:
         task = service.update_task(task_id, title, description)
@@ -116,7 +127,7 @@ def handle_update_task(service: TaskService) -> None:
         print(f"Description: {task.description}")
     except ValueError as e:
         print(f"\nError: {e}")
-        print("Hint: Make sure the task ID exists and title/description are valid.")
+        print("Hint: Make sure the task ID exists and any provided values are valid.")
 
 
 def handle_delete_task(service: TaskService) -> None:

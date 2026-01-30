@@ -68,10 +68,12 @@ class TaskService:
     def update_task(self, task_id: int, title: str, description: str) -> Task:
         """Update an existing task with validation.
 
+        Empty fields preserve existing values (partial update support).
+
         Args:
             task_id: The unique task identifier
-            title: New task title (will be validated and normalized)
-            description: New task description (will be validated and normalized)
+            title: New task title (empty/whitespace preserves existing)
+            description: New task description (empty/whitespace preserves existing)
 
         Returns:
             The updated Task object
@@ -79,11 +81,22 @@ class TaskService:
         Raises:
             ValueError: If validation fails or task not found
         """
-        if not self.storage.get_task(task_id):
+        existing_task = self.storage.get_task(task_id)
+        if not existing_task:
             raise ValueError(ERROR_TASK_NOT_FOUND)
 
-        validated_title = self._validate_title(title)
-        validated_desc = self._validate_description(description)
+        # If title is empty/whitespace, keep existing title
+        if title and title.strip():
+            validated_title = self._validate_title(title)
+        else:
+            validated_title = existing_task.title
+
+        # If description is empty/whitespace, keep existing description
+        if description and description.strip():
+            validated_desc = self._validate_description(description)
+        else:
+            validated_desc = existing_task.description
+
         return self.storage.update_task(task_id, validated_title, validated_desc)
 
     def delete_task(self, task_id: int) -> bool:
